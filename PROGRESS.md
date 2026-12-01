@@ -19,7 +19,7 @@ Maintained as an ongoing project log. Read this file when starting or resuming w
 
 **Meadow Commons live activity is deployed and verified.** The existing original Agent Meadow floor now refreshes every 10 seconds while visible, detects requests that are currently running, and keeps completed activity marked Working for one minute. Working stations use a distinct animated blue status with a reduced-motion fallback. Disposable Playwright agents on localhost and the hosted PWA automatically changed from Ready to Working without a manual refresh. No production agent or model call was created.
 
-**Professional interface redesign is implemented and locally verified; deployment is pending.** The sign-in experience, application shell, navigation, business switcher, overview hero, operational metrics, agent list, and responsive iPad/mobile layouts now use an original night-meadow design system. Meadow Commons and all existing workflows are preserved. Playwright research examined the public Linear, Vercel, and Intercom homepages for general hierarchy and responsive patterns only; no external code, wording, brand assets, or artwork was imported.
+**Professional interface redesign is deployed and verified.** The sign-in experience, application shell, navigation, business switcher, overview hero, operational metrics, agent list, and responsive iPad/mobile layouts now use an original night-meadow design system. Meadow Commons and all existing workflows are preserved. Playwright research examined the public Linear, Vercel, and Intercom homepages for general hierarchy and responsive patterns only; no external code, wording, brand assets, or artwork was imported.
 
 | Item | Status / location |
 |---|---|
@@ -30,8 +30,8 @@ Maintained as an ongoing project log. Read this file when starting or resuming w
 | Render dashboard | [Service dashboard](https://dashboard.render.com/web/srv-dbriv0l6e07s73bs7p7g) |
 | Database | Neon project `aiagentsaas`, **Free** organization plan |
 | Live database migration | `0006` |
-| Latest verified live application commit | `8e038b2b96fb51544699a9073c3b4becf9fa3894` |
-| Latest verified live deployment | `dep-dc7e9pflot8c739cmo40` |
+| Latest verified live application commit | `09d58ba5ba5cded4401244a12791294646af6aa7` |
+| Latest verified live deployment | `dep-dc7feu67bikc73cbp1ig` |
 | Automatic deployments | Disabled; application releases are deployed manually |
 | Hosted AI | `AI_PROVIDER=disabled` |
 | Latest complete backend suite | **100 tests passed** (includes floor activity, workload detection, account/onboarding, and prior security regressions) |
@@ -350,4 +350,6 @@ Verification passed: **100 backend tests**, the Next.js production build and Typ
 
 Used Playwright to inspect the public homepages of Linear, Vercel, and Intercom at desktop size, recording broad patterns in navigation, typography, whitespace, and section hierarchy. Redesigned Agent Meadow from those general lessons without copying their code, copy, logos, images, or product identity. The new original direction uses a restrained night-meadow palette, cultivated-operations language, clearer workspace navigation, a compact business switcher, stronger operational metrics, and a two-panel owner-approved sign-in experience. The original Meadow Commons floor remains the visual centerpiece.
 
-Local verification passed: the Next.js production build and TypeScript validation; professional-shell Playwright coverage for public sign-in, authenticated overview, Meadow Commons, iPad, and mobile widths; existing agent-creation and automatic-floor Playwright workflows; and the frontend request-body test. Browser checks used intercepted disposable fixtures, reported no horizontal overflow or browser exceptions, and did not use a real account or alter production data. Deployment and hosted visual verification are pending.
+Local verification passed: the Next.js production build and TypeScript validation; professional-shell Playwright coverage for public sign-in, authenticated overview, Meadow Commons, iPad, and mobile widths; existing agent-creation and automatic-floor Playwright workflows; and the frontend request-body test. Browser checks used intercepted disposable fixtures, reported no horizontal overflow or browser exceptions, and did not use a real account or alter production data.
+
+[PR #18](https://github.com/temcwilliams/AIAGENTSAAS/pull/18) passed both API and frontend GitHub workflows and merged as `09d58ba5ba5cded4401244a12791294646af6aa7`. Manual deployment `dep-dc7feu67bikc73cbp1ig` reached `live` at 16:37:23 UTC on the existing Free Render service. Hosted Playwright verified the real public sign-in screen and the deployed authenticated shell, overview, Meadow Commons, iPad breakpoint, and mobile width with disposable intercepted dashboard data. Public signup remained absent, no browser exceptions or horizontal overflow appeared, `/health` returned 200, and deployment-window error logs were empty. No database migration, paid resource, credential change, real model call, or production-data mutation was used.
