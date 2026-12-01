@@ -1,4 +1,4 @@
-from datetime import timezone
+from datetime import timedelta, timezone
 from anyio import from_thread
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select, func, and_
@@ -11,8 +11,10 @@ from .schemas import KnowledgeInput, HandoffInput, HandoffStatus, HumanReply
 from .config import settings
 from .limits import consume
 from .agent_profiles import model_profiles, workload_for_tokens
+from .activity import is_working
 
 router=APIRouter(prefix='/businesses/{business_id}',dependencies=[Depends(tenant)])
+ACTIVE_AGENT_WINDOW=timedelta(seconds=60)
 
 def resource(db,model,business_id,id,lock=False):
     q=select(model).where(model.id==id,model.business_id==business_id)
@@ -65,7 +67,17 @@ def floor(business_id:str,db:DBSession=Depends(get_db)):
     alerts=dict(db.execute(select(Conversation.agent_id,func.count(Conversation.id)).where(Conversation.business_id==business_id,Conversation.status.in_(['requested','human'])).group_by(Conversation.agent_id)).all())
     usage={id:(requests,tokens) for id,requests,tokens in db.execute(select(Conversation.agent_id,func.count(Usage.id),func.coalesce(func.sum(Usage.prompt_tokens+Usage.completion_tokens),0)).join(Usage,and_(Usage.conversation_id==Conversation.id,Usage.business_id==Conversation.business_id)).where(Conversation.business_id==business_id).group_by(Conversation.agent_id)).all()}
     activity=dict(db.execute(select(Conversation.agent_id,func.max(Message.created_at)).join(Message,and_(Message.conversation_id==Conversation.id,Message.business_id==Conversation.business_id)).where(Conversation.business_id==business_id).group_by(Conversation.agent_id)).all())
-    return {'updated_at':now(),'inference':settings.ai_provider,'agents':[{'id':a.id,'name':a.name,'workload':workload_for_tokens(a.max_tokens),'enabled':a.enabled,'status':'paused' if not a.enabled else 'attention' if alerts.get(a.id) else 'ready','conversations':counts.get(a.id,0),'handoffs':alerts.get(a.id,0),'requests':usage.get(a.id,(0,0))[0],'tokens':usage.get(a.id,(0,0))[1],'last_activity':activity.get(a.id)} for a in agents]}
+    updated_at=now()
+    def status(agent):
+        if not agent.enabled:return 'paused'
+        if alerts.get(agent.id):return 'attention'
+        if is_working(business_id,agent.id):return 'working'
+        last=activity.get(agent.id)
+        if last:
+            normalized=last if last.tzinfo else last.replace(tzinfo=timezone.utc)
+            if updated_at-normalized<=ACTIVE_AGENT_WINDOW:return 'working'
+        return 'ready'
+    return {'updated_at':updated_at,'inference':settings.ai_provider,'agents':[{'id':a.id,'name':a.name,'workload':workload_for_tokens(a.max_tokens),'enabled':a.enabled,'status':status(a),'conversations':counts.get(a.id,0),'handoffs':alerts.get(a.id,0),'requests':usage.get(a.id,(0,0))[0],'tokens':usage.get(a.id,(0,0))[1],'last_activity':activity.get(a.id)} for a in agents]}
 
 @router.get('/inference')
 def inference(business_id:str):

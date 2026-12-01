@@ -19,6 +19,7 @@ from .registration import router as registration_router
 from .request_limits import RequestBodyLimit
 from .accounts import router as accounts_router, revoke_actions
 from .onboarding import router as onboarding_router
+from .activity import agent_working
 
 app = FastAPI(title="Agent Meadow API", version="1.0.0")
 app.add_middleware(RequestBodyLimit)
@@ -189,7 +190,8 @@ def chat(business_id: str, conversation_id: str, data: ChatInput, db: DBSession=
     payload = [{"role":"system", "content":instructions}] + [{"role":"assistant" if m.role=="human" else m.role,"content":m.content} for m in reversed(history)] + [{"role":"user","content":data.content}]
     if sum(len(m["content"]) for m in payload) > 60000: raise HTTPException(422, "Context too large; start a new conversation")
     # Synchronous DB locks run in FastAPI's worker pool, never on the event loop.
-    content, prompt_tokens, completion_tokens = from_thread.run(ai.complete, agent, payload)
+    with agent_working(business_id,agent.id):
+        content, prompt_tokens, completion_tokens = from_thread.run(ai.complete, agent, payload)
     for role,text in [("user", data.content), ("assistant",content)]:
         db.add(Message(business_id=business_id, conversation_id=conv.id, role=role, content=text, sources=sources if role=="assistant" else []))
     db.add(Usage(business_id=business_id, conversation_id=conv.id, model=agent.model, prompt_tokens=prompt_tokens, completion_tokens=completion_tokens))

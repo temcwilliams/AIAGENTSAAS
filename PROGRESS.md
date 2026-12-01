@@ -17,6 +17,8 @@ Maintained as an ongoing project log. Read this file when starting or resuming w
 
 **Simplified agent creation is deployed and verified.** The Create Agent form now detects models from the connected AI server and presents **Light**, **Medium**, and **Heavy** workloads instead of raw model names. The manual token-limit field is removed, while secure internal workload ceilings remain to protect a free server. “System Prompt” is now **Describe your agent**, and the numeric temperature input is a plain-language **Response creativity** slider. The floor also shows workload names rather than model identifiers. Because production AI is still disabled, live model detection will remain unavailable until the Ollama bridge is connected.
 
+**Meadow Commons live activity is implemented and locally verified; deployment is pending.** The existing original Agent Meadow floor now refreshes every 10 seconds while visible, detects requests that are currently running, and keeps completed activity marked Working for one minute. Working stations use a distinct animated blue status with a reduced-motion fallback. A disposable Playwright agent was created in intercepted localhost fixtures and automatically changed from Ready to Working without a manual refresh. No production agent or model call was created.
+
 | Item | Status / location |
 |---|---|
 | Application | [Open Agent Meadow](https://agent-studio-pwa-girg.onrender.com) |
@@ -30,7 +32,7 @@ Maintained as an ongoing project log. Read this file when starting or resuming w
 | Latest verified live deployment | `dep-dc7dpnmc6qcc73ejmv60` |
 | Automatic deployments | Disabled; application releases are deployed manually |
 | Hosted AI | `AI_PROVIDER=disabled` |
-| Latest complete backend suite | **99 tests passed** (includes workload detection, account/onboarding, and prior security regressions) |
+| Latest complete backend suite | **100 tests passed** (includes floor activity, workload detection, account/onboarding, and prior security regressions) |
 | Milestone 3 | Release A live; [Release B–C plan](docs/MILESTONE_3_PLAN.md) remains pending |
 | Guided Linux setup | [Setup script](scripts/setup_ollama.py) ready; user still needs to run it on their Linux machine |
 | Initial administrator | Created through one-time owner setup; initial sign-in was verified |
@@ -333,3 +335,9 @@ The visible token limit is removed, but the server-selected workloads retain int
 Local verification passed: **99 backend tests**, Next.js production build and TypeScript validation, and a Chromium Playwright Create Agent workflow at desktop and mobile sizes. The Playwright workflow used intercepted disposable API fixtures and confirmed automatic Heavy-model mapping, the creativity value, hidden model/token fields, mobile width, and no browser exceptions. It did not use a real account, production data, or real inference.
 
 [PR #14](https://github.com/temcwilliams/AIAGENTSAAS/pull/14) passed both API and frontend GitHub workflows and merged as `fccbbf405a6e7d3da831437a4180a629839cafd5`. Manual deployment `dep-dc7dpnmc6qcc73ejmv60` reached `live` at 14:44:33 UTC on the existing Free Render service. Live Playwright loaded the hosted frontend and verified the simplified Create Agent controls at desktop and mobile widths with disposable intercepted API data, no browser exceptions, and no real account or production-data changes. `/health` returned 200 and deployment-window error logs were empty. No new service, paid plan, database migration, model call, or credential change was used. Production AI remains disabled until the user's Linux Ollama bridge is connected.
+
+### 2026-12-01 — Meadow Commons automatic activity implemented locally
+
+Connected the original Meadow Commons floor to automatic activity updates. The browser refreshes the tenant-scoped floor snapshot every 10 seconds only while the page is visible, prevents overlapping refreshes, retains the selected station, and still offers manual refresh. The API now reports **Working** during an in-progress AI request and for one minute after the latest stored message. Paused and human-attention states retain priority. The working indicator is visually distinct and respects reduced-motion preferences.
+
+Verification passed: **100 backend tests**, the Next.js production build and TypeScript validation, and a Playwright flow that created a disposable **Floor test agent**, opened Meadow Commons, observed Ready, then observed Working after an automatic poll. The test used intercepted localhost fixtures, not production data or real inference. Deployment and live verification are pending; no migration, paid service, credential, or permanent test agent is required.
