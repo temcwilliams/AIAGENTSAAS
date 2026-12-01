@@ -30,7 +30,7 @@ podman compose exec api python -m app.bootstrap
 
 The generator writes a random local database password into a private, gitignored `.env`; it refuses to overwrite an existing file. The model pull downloads weights but does not use a paid AI API. Admin bootstrap asks for your email and password interactively. Wait for the API to start before bootstrapping; inspect `podman compose logs migrate api` if startup fails.
 
-Open **http://localhost:3000**. Create a business under Business settings, then create an agent using model ID **`qwen2.5:1.5b`**. You can create client accounts and test chat immediately. Existing agents configured with OpenAI model IDs must be updated to an installed Ollama model ID.
+Open **http://localhost:3000**. Create a business under Business settings, then open Agents. Agent Meadow detects models installed on the connected server and offers plain-language Light, Medium, and Heavy workloads instead of model IDs or a manual output-token field. You can create client accounts and test chat immediately. The AI server must be reachable before a new agent can be saved.
 
 `podman compose` requires a provider supporting health and completed-service dependency conditions. If your provider does not support them, run the stages explicitly:
 
