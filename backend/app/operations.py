@@ -10,6 +10,7 @@ from .models import Agent, Conversation, Usage, Message, KnowledgeDocument, now
 from .schemas import KnowledgeInput, HandoffInput, HandoffStatus, HumanReply
 from .config import settings
 from .limits import consume
+from .agent_profiles import model_profiles, workload_for_tokens
 
 router=APIRouter(prefix='/businesses/{business_id}',dependencies=[Depends(tenant)])
 
@@ -64,7 +65,7 @@ def floor(business_id:str,db:DBSession=Depends(get_db)):
     alerts=dict(db.execute(select(Conversation.agent_id,func.count(Conversation.id)).where(Conversation.business_id==business_id,Conversation.status.in_(['requested','human'])).group_by(Conversation.agent_id)).all())
     usage={id:(requests,tokens) for id,requests,tokens in db.execute(select(Conversation.agent_id,func.count(Usage.id),func.coalesce(func.sum(Usage.prompt_tokens+Usage.completion_tokens),0)).join(Usage,and_(Usage.conversation_id==Conversation.id,Usage.business_id==Conversation.business_id)).where(Conversation.business_id==business_id).group_by(Conversation.agent_id)).all()}
     activity=dict(db.execute(select(Conversation.agent_id,func.max(Message.created_at)).join(Message,and_(Message.conversation_id==Conversation.id,Message.business_id==Conversation.business_id)).where(Conversation.business_id==business_id).group_by(Conversation.agent_id)).all())
-    return {'updated_at':now(),'inference':settings.ai_provider,'agents':[{'id':a.id,'name':a.name,'model':a.model,'enabled':a.enabled,'status':'paused' if not a.enabled else 'attention' if alerts.get(a.id) else 'ready','conversations':counts.get(a.id,0),'handoffs':alerts.get(a.id,0),'requests':usage.get(a.id,(0,0))[0],'tokens':usage.get(a.id,(0,0))[1],'last_activity':activity.get(a.id)} for a in agents]}
+    return {'updated_at':now(),'inference':settings.ai_provider,'agents':[{'id':a.id,'name':a.name,'workload':workload_for_tokens(a.max_tokens),'enabled':a.enabled,'status':'paused' if not a.enabled else 'attention' if alerts.get(a.id) else 'ready','conversations':counts.get(a.id,0),'handoffs':alerts.get(a.id,0),'requests':usage.get(a.id,(0,0))[0],'tokens':usage.get(a.id,(0,0))[1],'last_activity':activity.get(a.id)} for a in agents]}
 
 @router.get('/inference')
 def inference(business_id:str):
@@ -83,5 +84,5 @@ async def fetch_inference_models():
             response=await client.get(settings.openai_base_url.rstrip('/')+'/models',headers=headers);response.raise_for_status()
             data=response.json()['data']
             models=[str(item['id'])[:100] for item in data[:100]]
-        return {'reachable':True,'models':models}
+        return {'reachable':True,'models':models,'profiles':model_profiles(models)}
     except (httpx.HTTPError,KeyError,TypeError,ValueError):raise HTTPException(502,'Could not reach a compatible model server')

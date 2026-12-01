@@ -104,6 +104,7 @@ def test_floor_has_real_scoped_metrics(setup,monkeypatch):
     assert len(floor['agents'])==1
     agent=floor['agents'][0]
     assert agent['id']==aid and agent['tokens']==15 and agent['requests']==1 and agent['conversations']==1
+    assert agent['workload']=='light' and 'model' not in agent
     assert agent['status']=='attention' and agent['handoffs']==1 and agent['last_activity']
     assert c.get('/businesses/b/floor').status_code==404
 

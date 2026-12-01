@@ -1,6 +1,6 @@
 # Agent Meadow — project progress
 
-Last updated: **2026-11-17, 15:29 UTC**  
+Last updated: **2026-12-01**
 Maintained as an ongoing project log. Read this file when starting or resuming work, and update it as meaningful work completes.
 
 ## Current status
@@ -15,6 +15,8 @@ Maintained as an ongoing project log. Read this file when starting or resuming w
 
 **Agent Meadow is deployed and healthy.** Milestone 1 and the Milestone 2 application features are live. Live AI inference is **not enabled**: the user's Linux Ollama bridge still needs to be connected.
 
+**Simplified agent creation is implemented and locally verified; deployment is pending.** The Create Agent form now detects models from the connected AI server and presents **Light**, **Medium**, and **Heavy** workloads instead of raw model names. The manual token-limit field is removed, while secure internal workload ceilings remain to protect a free server. “System Prompt” is now **Describe your agent**, and the numeric temperature input is a plain-language **Response creativity** slider. The floor also shows workload names rather than model identifiers. Because production AI is still disabled, live model detection will remain unavailable until the Ollama bridge is connected.
+
 | Item | Status / location |
 |---|---|
 | Application | [Open Agent Meadow](https://agent-studio-pwa-girg.onrender.com) |
@@ -28,7 +30,7 @@ Maintained as an ongoing project log. Read this file when starting or resuming w
 | Latest verified live deployment | `dep-dbu74m8u01pc73dsbj7g` |
 | Automatic deployments | Disabled; application releases are deployed manually |
 | Hosted AI | `AI_PROVIDER=disabled` |
-| Latest complete backend suite | **93 tests passed** (includes account/onboarding and prior security regressions) |
+| Latest complete backend suite | **99 tests passed** (includes workload detection, account/onboarding, and prior security regressions) |
 | Milestone 3 | Release A live; [Release B–C plan](docs/MILESTONE_3_PLAN.md) remains pending |
 | Guided Linux setup | [Setup script](scripts/setup_ollama.py) ready; user still needs to run it on their Linux machine |
 | Initial administrator | Created through one-time owner setup; initial sign-in was verified |
@@ -120,7 +122,7 @@ The public hostname retains the original service name; the application, browser 
 
 | Area | Result | Scope / limit |
 |---|---|---|
-| Backend tests | **93 passed** | One upstream TestClient/httpx deprecation warning; no failing tests |
+| Backend tests | **99 passed** | One upstream TestClient/httpx deprecation warning; no failing tests |
 | Frontend production build | Passed | Includes TypeScript validation |
 | GitHub checks | Passed for Release A | PR #8 push and pull-request workflows succeeded before merge |
 | SQLite migration round trips | Passed | Includes populated-data preservation and full downgrade/reapply in disposable databases |
@@ -321,3 +323,11 @@ Render automatically deployed documentation-only commit `ff6d65452755dd20b724c75
 The owner stored the Brevo API key directly in Render without exposing it in chat or source control. Render automatically created deployment `dep-dbu74m8u01pc73dsbj7g` for the existing documentation-only source commit and it reached `live` at 15:27:54 UTC on the existing Free service. The application code remains the verified Brevo release.
 
 Read-only production checks passed: `/health` returned 200 with database readiness, `/api/auth/email/status` returned `available: true`, and Render returned no error-level logs for the deployment window. This verifies that all required configuration values are present; it does not prove Brevo accepted or delivered a real message. No email was sent, no secret value was retrieved, and no paid feature was enabled. A single explicitly approved test message is the remaining delivery check.
+
+### 2026-12-01 — simplified agent creation implemented locally
+
+Reworked the administrator Create Agent experience around plain-language choices. Agent Meadow now checks the connected OpenAI-compatible server for installed models, ranks models with recognizable parameter sizes, and maps them to **Light**, **Medium**, and **Heavy** workloads. A single installed model can serve all three workloads. Raw model names and the manual token-limit input are removed from agent creation, the floor reports workload rather than model name, **System Prompt** is renamed **Describe your agent**, and numeric temperature is replaced by a **Response creativity** slider. The default 0.7 setting is presented as Balanced.
+
+The visible token limit is removed, but the server-selected workloads retain internal output ceilings of 512, 1,536, and 4,096 tokens. These ceilings protect the free self-hosted server and are still enforced through the existing backend validation. The underlying API/database fields remain for compatibility and future integrations. Technical model names remain visible only in the separate administrator Inference diagnostics screen.
+
+Local verification passed: **99 backend tests**, Next.js production build and TypeScript validation, and a Chromium Playwright Create Agent workflow at desktop and mobile sizes. The Playwright workflow used intercepted disposable API fixtures and confirmed automatic Heavy-model mapping, the creativity value, hidden model/token fields, mobile width, and no browser exceptions. It did not use a real account, production data, or real inference. Deployment and live verification are pending; production AI remains disabled until the user's Linux Ollama bridge is connected.
