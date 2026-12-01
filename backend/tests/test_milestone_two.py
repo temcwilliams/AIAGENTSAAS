@@ -6,6 +6,7 @@ from conftest import login
 from test_api import AGENT
 from app.models import Lead,Message,Usage,KnowledgeDocument
 from app.config import settings
+from app.activity import agent_working
 
 
 def conversation(c,business='a'):
@@ -107,6 +108,20 @@ def test_floor_has_real_scoped_metrics(setup,monkeypatch):
     assert agent['workload']=='light' and 'model' not in agent
     assert agent['status']=='attention' and agent['handoffs']==1 and agent['last_activity']
     assert c.get('/businesses/b/floor').status_code==404
+
+
+def test_floor_marks_recent_agent_activity_as_working(setup,monkeypatch):
+    c,_=setup;login(c);aid,cid=conversation(c)
+    initial=c.get('/businesses/a/floor').json()['agents'][0]
+    assert initial['id']==aid and initial['status']=='ready'
+    with agent_working('a',aid):
+        assert c.get('/businesses/a/floor').json()['agents'][0]['status']=='working'
+    assert c.get('/businesses/a/floor').json()['agents'][0]['status']=='ready'
+    async def complete(*_):return 'Finished test response',8,2
+    monkeypatch.setattr('app.ai.complete',complete)
+    assert c.post(f'/businesses/a/conversations/{cid}/messages',json={'content':'Run the test agent'}).status_code==200
+    active=c.get('/businesses/a/floor').json()['agents'][0]
+    assert active['status']=='working' and active['requests']==1 and active['tokens']==10
 
 
 def test_inference_status_is_safe_and_checks_require_admin(setup,monkeypatch):
