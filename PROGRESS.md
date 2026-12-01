@@ -17,7 +17,7 @@ Maintained as an ongoing project log. Read this file when starting or resuming w
 
 **Simplified agent creation is deployed and verified.** The Create Agent form now detects models from the connected AI server and presents **Light**, **Medium**, and **Heavy** workloads instead of raw model names. The manual token-limit field is removed, while secure internal workload ceilings remain to protect a free server. “System Prompt” is now **Describe your agent**, and the numeric temperature input is a plain-language **Response creativity** slider. The floor also shows workload names rather than model identifiers. Because production AI is still disabled, live model detection will remain unavailable until the Ollama bridge is connected.
 
-**Meadow Commons live activity is implemented and locally verified; deployment is pending.** The existing original Agent Meadow floor now refreshes every 10 seconds while visible, detects requests that are currently running, and keeps completed activity marked Working for one minute. Working stations use a distinct animated blue status with a reduced-motion fallback. A disposable Playwright agent was created in intercepted localhost fixtures and automatically changed from Ready to Working without a manual refresh. No production agent or model call was created.
+**Meadow Commons live activity is deployed and verified.** The existing original Agent Meadow floor now refreshes every 10 seconds while visible, detects requests that are currently running, and keeps completed activity marked Working for one minute. Working stations use a distinct animated blue status with a reduced-motion fallback. Disposable Playwright agents on localhost and the hosted PWA automatically changed from Ready to Working without a manual refresh. No production agent or model call was created.
 
 | Item | Status / location |
 |---|---|
@@ -28,8 +28,8 @@ Maintained as an ongoing project log. Read this file when starting or resuming w
 | Render dashboard | [Service dashboard](https://dashboard.render.com/web/srv-dbriv0l6e07s73bs7p7g) |
 | Database | Neon project `aiagentsaas`, **Free** organization plan |
 | Live database migration | `0006` |
-| Latest verified live application commit | `fccbbf405a6e7d3da831437a4180a629839cafd5` |
-| Latest verified live deployment | `dep-dc7dpnmc6qcc73ejmv60` |
+| Latest verified live application commit | `8e038b2b96fb51544699a9073c3b4becf9fa3894` |
+| Latest verified live deployment | `dep-dc7e9pflot8c739cmo40` |
 | Automatic deployments | Disabled; application releases are deployed manually |
 | Hosted AI | `AI_PROVIDER=disabled` |
 | Latest complete backend suite | **100 tests passed** (includes floor activity, workload detection, account/onboarding, and prior security regressions) |
@@ -340,4 +340,6 @@ Local verification passed: **99 backend tests**, Next.js production build and Ty
 
 Connected the original Meadow Commons floor to automatic activity updates. The browser refreshes the tenant-scoped floor snapshot every 10 seconds only while the page is visible, prevents overlapping refreshes, retains the selected station, and still offers manual refresh. The API now reports **Working** during an in-progress AI request and for one minute after the latest stored message. Paused and human-attention states retain priority. The working indicator is visually distinct and respects reduced-motion preferences.
 
-Verification passed: **100 backend tests**, the Next.js production build and TypeScript validation, and a Playwright flow that created a disposable **Floor test agent**, opened Meadow Commons, observed Ready, then observed Working after an automatic poll. The test used intercepted localhost fixtures, not production data or real inference. Deployment and live verification are pending; no migration, paid service, credential, or permanent test agent is required.
+Verification passed: **100 backend tests**, the Next.js production build and TypeScript validation, and a Playwright flow that created a disposable **Floor test agent**, opened Meadow Commons, observed Ready, then observed Working after an automatic poll. The local test used intercepted fixtures, not production data or real inference.
+
+[PR #16](https://github.com/temcwilliams/AIAGENTSAAS/pull/16) passed both API and frontend GitHub workflows and merged as `8e038b2b96fb51544699a9073c3b4becf9fa3894`. Manual deployment `dep-dc7e9pflot8c739cmo40` reached `live` at 15:18:07 UTC on the existing Free Render service. Hosted Playwright loaded the deployed PWA, created an intercepted disposable test agent, opened Meadow Commons, and observed its automatic Ready-to-Working transition without writing production data. `/health` returned 200 and deployment-window error logs were empty. No migration, paid service, credential change, real model call, or permanent test agent was required.
