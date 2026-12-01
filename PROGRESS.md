@@ -15,7 +15,7 @@ Maintained as an ongoing project log. Read this file when starting or resuming w
 
 **Agent Meadow is deployed and healthy.** Milestone 1 and the Milestone 2 application features are live. Live AI inference is **not enabled**: the user's Linux Ollama bridge still needs to be connected.
 
-**Simplified agent creation is implemented and locally verified; deployment is pending.** The Create Agent form now detects models from the connected AI server and presents **Light**, **Medium**, and **Heavy** workloads instead of raw model names. The manual token-limit field is removed, while secure internal workload ceilings remain to protect a free server. “System Prompt” is now **Describe your agent**, and the numeric temperature input is a plain-language **Response creativity** slider. The floor also shows workload names rather than model identifiers. Because production AI is still disabled, live model detection will remain unavailable until the Ollama bridge is connected.
+**Simplified agent creation is deployed and verified.** The Create Agent form now detects models from the connected AI server and presents **Light**, **Medium**, and **Heavy** workloads instead of raw model names. The manual token-limit field is removed, while secure internal workload ceilings remain to protect a free server. “System Prompt” is now **Describe your agent**, and the numeric temperature input is a plain-language **Response creativity** slider. The floor also shows workload names rather than model identifiers. Because production AI is still disabled, live model detection will remain unavailable until the Ollama bridge is connected.
 
 | Item | Status / location |
 |---|---|
@@ -26,8 +26,8 @@ Maintained as an ongoing project log. Read this file when starting or resuming w
 | Render dashboard | [Service dashboard](https://dashboard.render.com/web/srv-dbriv0l6e07s73bs7p7g) |
 | Database | Neon project `aiagentsaas`, **Free** organization plan |
 | Live database migration | `0006` |
-| Latest verified live application commit | `ff6d65452755dd20b724c75c336394baa75341f4` (documentation-only follow-up; application code from `b196476a82406ff73f709d155f7dbe787d6a8e2a`) |
-| Latest verified live deployment | `dep-dbu74m8u01pc73dsbj7g` |
+| Latest verified live application commit | `fccbbf405a6e7d3da831437a4180a629839cafd5` |
+| Latest verified live deployment | `dep-dc7dpnmc6qcc73ejmv60` |
 | Automatic deployments | Disabled; application releases are deployed manually |
 | Hosted AI | `AI_PROVIDER=disabled` |
 | Latest complete backend suite | **99 tests passed** (includes workload detection, account/onboarding, and prior security regressions) |
@@ -57,7 +57,7 @@ The public hostname retains the original service name; the application, browser 
 - [x] Argon2id password hashing; opaque server-side sessions stored as digests; cookie security settings; expiry and logout revocation.
 - [x] Administrator and client roles, enforced tenant authorization, business-scoped resource queries, and composite foreign keys against mixed-tenant references.
 - [x] Business creation/management and client account creation.
-- [x] Agent creation/configuration: model, instructions, temperature, output limit, and enabled state.
+- [x] Agent creation/configuration: automatically detected workload, plain-language instructions/creativity, secure internal output ceiling, and enabled state.
 - [x] OpenAI-compatible chat adapter with real provider responses and usage accounting; no fake production fallback.
 - [x] Conversation/message storage, token totals, lead dashboard, and business performance summaries.
 - [x] Alembic migrations and REST API routes.
@@ -330,4 +330,6 @@ Reworked the administrator Create Agent experience around plain-language choices
 
 The visible token limit is removed, but the server-selected workloads retain internal output ceilings of 512, 1,536, and 4,096 tokens. These ceilings protect the free self-hosted server and are still enforced through the existing backend validation. The underlying API/database fields remain for compatibility and future integrations. Technical model names remain visible only in the separate administrator Inference diagnostics screen.
 
-Local verification passed: **99 backend tests**, Next.js production build and TypeScript validation, and a Chromium Playwright Create Agent workflow at desktop and mobile sizes. The Playwright workflow used intercepted disposable API fixtures and confirmed automatic Heavy-model mapping, the creativity value, hidden model/token fields, mobile width, and no browser exceptions. It did not use a real account, production data, or real inference. Deployment and live verification are pending; production AI remains disabled until the user's Linux Ollama bridge is connected.
+Local verification passed: **99 backend tests**, Next.js production build and TypeScript validation, and a Chromium Playwright Create Agent workflow at desktop and mobile sizes. The Playwright workflow used intercepted disposable API fixtures and confirmed automatic Heavy-model mapping, the creativity value, hidden model/token fields, mobile width, and no browser exceptions. It did not use a real account, production data, or real inference.
+
+[PR #14](https://github.com/temcwilliams/AIAGENTSAAS/pull/14) passed both API and frontend GitHub workflows and merged as `fccbbf405a6e7d3da831437a4180a629839cafd5`. Manual deployment `dep-dc7dpnmc6qcc73ejmv60` reached `live` at 14:44:33 UTC on the existing Free Render service. Live Playwright loaded the hosted frontend and verified the simplified Create Agent controls at desktop and mobile widths with disposable intercepted API data, no browser exceptions, and no real account or production-data changes. `/health` returned 200 and deployment-window error logs were empty. No new service, paid plan, database migration, model call, or credential change was used. Production AI remains disabled until the user's Linux Ollama bridge is connected.
